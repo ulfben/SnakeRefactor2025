@@ -1,10 +1,12 @@
-﻿#include "SDL.h"
+﻿#include "SDLSystem.hpp"
 #include "Game.h"
 #include "Transform.h"
 #undef main
 
 int main(){
-	SDL_Init(SDL_INIT_EVERYTHING);
+	SDLSystem sdlSystem(SDL_INIT_EVERYTHING);
+
+
 	SDL_Window* window = SDL_CreateWindow("Base", 0, 0, 0, 0, SDL_WindowFlags::SDL_WINDOW_RESIZABLE);
 	if(window == nullptr){
 		const char* error = SDL_GetError();
@@ -49,6 +51,6 @@ int main(){
 
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
-	SDL_Quit();
+
 	return 0;
 }
