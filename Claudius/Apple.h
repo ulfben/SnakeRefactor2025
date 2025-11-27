@@ -1,17 +1,17 @@
 #pragma once
-
+#include "SDL.h"
 #include "KeyCode.h"
 #include "Rectangle.h"
 #include "Color.h"
 #include "Transform.h"
 
-struct RenderManager; //<- Kinda like #include "RenderManager.h", not exactly. Can't use functions. Google forward declaration.
+
 
 struct Apple
 {
 
 	Apple();
-	void Render(RenderManager& renderManager);
+	void Render(SDL_Renderer* renderer);
 	void Initialize(unsigned int width, unsigned int height);
 
 	Rectangle rect;

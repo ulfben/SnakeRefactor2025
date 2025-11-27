@@ -1,42 +1,9 @@
 ﻿#include "SDL.h"
-#include "RenderManager.h"
 #include "Game.h"
 #include "Sprite.h"
 #include "Transform.h"
 
 #undef main
-
-struct ResourceImpl{
-	ResourceImpl(SDL_Renderer* renderer) : renderer(renderer){};
-	std::vector<std::pair<std::string, SDL_Texture*>> textures;
-	SDL_Renderer* renderer;
-	SDL_Texture* GetTexture(unsigned int id){
-		if(id < textures.size())
-			return textures[id].second;
-		else
-			return nullptr;
-	}
-};
-
-
-struct RenderImpl{
-	SDL_Renderer* renderer;
-
-};
-
-void RenderManager::Render(const Sprite& sprite, const Transform& trans){
-	spriteEntries.push_back({sprite, trans});
-}
-
-void RenderManager::Render(const Rectangle& rect, const Color& color, const Transform& trans){
-	rectEntries.push_back({rect, color, trans});
-}
-
-void RenderManager::Clear(){
-	spriteEntries.clear();
-	rectEntries.clear();
-}
-
 
 KeyCode TranslateKeyCode(SDL_Keycode code){
 	switch(code){
@@ -92,8 +59,6 @@ int main(){
 	}
 	bool running = true;
 
-	RenderManager renderManager;
-	ResourceImpl resourceImpl(renderer);
 	Game game = Game();
 
 	int width = 500;
@@ -116,31 +81,12 @@ int main(){
 		}
 
 		game.Update(dt);
-		game.Render(renderManager);
 
 		SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-		SDL_RenderClear(renderer);
-		for(auto&& entry : renderManager.spriteEntries){
-
-			SDL_SetRenderDrawColor(renderer, entry.sprite.color.r, entry.sprite.color.g, entry.sprite.color.b, entry.sprite.color.a);
-			SDL_Rect rect{static_cast<int>(entry.trans.position.x),
-						   static_cast<int>(entry.trans.position.y),
-						   entry.sprite.source.w,
-						   entry.sprite.source.h};
-			SDL_RenderDrawRect(renderer, &rect);
-
-		}
-		for(auto&& entry : renderManager.rectEntries){
-			SDL_SetRenderDrawColor(renderer, entry.color.r, entry.color.g, entry.color.b, entry.color.a);
-			SDL_Rect rect{static_cast<int>(entry.trans.position.x),
-						   static_cast<int>(entry.trans.position.y),
-						   entry.rect.w,
-						   entry.rect.h};
-			//SDL_RenderDrawRect(renderer, &rect);	// <- If you want to draw the "outline" of the rectangle.
-			SDL_RenderFillRect(renderer, &rect);  // <- If you want to draw a "filled" rectangle. 
-		}
+		SDL_RenderClear(renderer);	
+		game.Render(renderer);			
 		SDL_RenderPresent(renderer);
-		renderManager.Clear();
+		
 		SDL_Delay(1000 / 20); //<- "Framerate".
 	}
 

@@ -1,8 +1,7 @@
 #pragma once
-
-#include <iostream>
+#include "SDL.h"
 #include "Apple.h"
-#include "RenderManager.h"
+
 
 //Constructor.
 Apple::Apple()
@@ -20,9 +19,13 @@ void Apple::Initialize(unsigned int width, unsigned int height)
 	//direction = { -0.05f, 0.05f };
 }
 
-void Apple::Render(RenderManager& renderManager)
-{
-	renderManager.Render(rect, color, trans);
+void Apple::Render(SDL_Renderer* renderer){
+	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+	SDL_Rect r = {static_cast<int>(trans.position.x),
+				   static_cast<int>(trans.position.y),
+				   rect.w,
+				   rect.h};
+	SDL_RenderFillRect(renderer, &r);
 }
 
 

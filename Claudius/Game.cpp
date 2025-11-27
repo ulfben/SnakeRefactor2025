@@ -1,8 +1,5 @@
 // 2019-12-05 Teemu Laiho
-
 #include "Game.h"
-#include "RenderManager.h"
-#include <iostream>
 
 Game::Game() : width(1250), height(700)
 {
@@ -64,10 +61,10 @@ void Game::Update(double dt)
 	}
 }
 
-void Game::Render(RenderManager& renderManager)
+void Game::Render(SDL_Renderer* render)
 {
-	playerOne.Render(renderManager);
-	apple.Render(renderManager);
+	playerOne.Render(render);
+	apple.Render(render);
 }
 
 void Game::OnKeyDown(KeyCode key)

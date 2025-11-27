@@ -1,4 +1,5 @@
 #pragma once
+#include "SDL.h"
 #include <string>
 #include <vector>
 #include "KeyCode.h"
@@ -19,7 +20,7 @@ public:
 	~Game();
 	bool Enter(int& width, int& height, std::string& title);
 	void Update(double dt);
-	void Render(RenderManager& rendererManager);
+	void Render(SDL_Renderer* renderer);
 	void OnKeyDown(KeyCode key);
 	void OnKeyUp(KeyCode key);
 };
