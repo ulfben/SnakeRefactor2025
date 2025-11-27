@@ -8,16 +8,24 @@ constexpr inline bool operator==(const Vector2& lhs, const Vector2& rhs) noexcep
 	return (lhs.x == rhs.x && lhs.y == rhs.y);
 }
 
-struct Transform
-{
-	Transform();
-	Transform(const Transform& rhs);	
-	
-	void SetPosition(int x, int y);
-	void ChangePosition(int x, int y);
-		
-	int GetX();
-	int GetY();	
+struct Transform final{
+	Vector2 position;
 
-	Vector2 position;	
+	void SetPosition(int x, int y){
+		position.x = x;
+		position.y = y;
+	}
+
+	void ChangePosition(int x, int y){
+		position.x += x;
+		position.y += y;
+	}
+
+	int GetX(){
+		return position.x;
+	}
+
+	int GetY(){
+		return position.y;
+	}	
 };
