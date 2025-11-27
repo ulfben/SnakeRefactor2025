@@ -71,23 +71,23 @@ void Player::Update(double dt){
 	}
 }
 
-void Player::OnKeyDown(KeyCode key){
-	if(key == KeyCode::LEFT_ARROW){
+void Player::OnKeyDown(SDL_Keycode key){
+	if(key == SDLK_LEFT){
 		moving_left = true;
 		moving_right = false;
 		moving_up = false;
 		moving_down = false;
-	} else if(key == KeyCode::RIGHT_ARROW){
+	} else if(key == SDLK_RIGHT){
 		moving_left = false;
 		moving_right = true;
 		moving_up = false;
 		moving_down = false;
-	} else if(key == KeyCode::UP_ARROW){
+	} else if(key == SDLK_UP){
 		moving_left = false;
 		moving_right = false;
 		moving_up = true;
 		moving_down = false;
-	} else if(key == KeyCode::DOWN_ARROW){
+	} else if(key == SDLK_DOWN){
 		moving_left = false;
 		moving_right = false;
 		moving_up = false;

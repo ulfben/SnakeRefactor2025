@@ -1,4 +1,5 @@
 // 2019-12-05 Teemu Laiho
+#include "SDL.h"
 #include "Game.h"
 
 Game::Game() : width(1250), height(700)
@@ -67,11 +68,6 @@ void Game::Render(SDL_Renderer* render)
 	apple.Render(render);
 }
 
-void Game::OnKeyDown(KeyCode key)
-{
+void Game::OnKeyDown(SDL_Keycode key){
 	playerOne.OnKeyDown(key);
-}
-
-void Game::OnKeyUp(KeyCode key)
-{
 }

@@ -21,7 +21,7 @@ struct Player
 	Transform trans;
 	Color color;
 	Rectangle rect;
-	void OnKeyDown(KeyCode key);
+	void OnKeyDown(SDL_Keycode key);
 	void Initialize();
 	void Render(SDL_Renderer* render);
 	void Update(double dt);
