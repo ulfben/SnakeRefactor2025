@@ -1,9 +1,8 @@
-#pragma once		// #pragma once == Compile this file once.
+#pragma once
 #include "SDL.h"
 #include "Transform.h"
 #include "Color.h"
 #include "Rectangle.h"
-#include "KeyCode.h"
 
 struct Player
 {

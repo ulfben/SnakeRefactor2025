@@ -2,7 +2,6 @@
 #include "Game.h"
 #include "Sprite.h"
 #include "Transform.h"
-
 #undef main
 
 int main(){

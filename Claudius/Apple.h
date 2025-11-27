@@ -1,14 +1,10 @@
 #pragma once
 #include "SDL.h"
-#include "KeyCode.h"
 #include "Rectangle.h"
 #include "Color.h"
 #include "Transform.h"
 
-
-
-struct Apple
-{
+struct Apple{
 
 	Apple();
 	void Render(SDL_Renderer* renderer);

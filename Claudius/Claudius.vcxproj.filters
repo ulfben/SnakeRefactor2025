@@ -13,9 +13,6 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Header Files\Systems">
-      <UniqueIdentifier>{cd940ed4-9bc9-4d30-967e-ebb743d22900}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Header Files\DataTypes">
       <UniqueIdentifier>{d836378f-ba24-4034-a81d-019f910ed6e2}</UniqueIdentifier>
     </Filter>
@@ -32,9 +29,6 @@
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Vector2.cpp">
-      <Filter>Source Files\DataTypes</Filter>
     </ClCompile>
     <ClCompile Include="Rectangle.cpp">
       <Filter>Source Files\DataTypes</Filter>
@@ -71,14 +65,8 @@
     <ClInclude Include="Transform.h">
       <Filter>Header Files\DataTypes</Filter>
     </ClInclude>
-    <ClInclude Include="Vector2.h">
-      <Filter>Header Files\DataTypes</Filter>
-    </ClInclude>
     <ClInclude Include="Game.h">
       <Filter>Header Files\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="KeyCode.h">
-      <Filter>Header Files\Systems</Filter>
     </ClInclude>
     <ClInclude Include="Apple.h">
       <Filter>Header Files\Game</Filter>

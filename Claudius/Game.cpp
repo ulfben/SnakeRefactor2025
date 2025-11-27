@@ -9,10 +9,6 @@ Game::Game() : width(1250), height(700)
 	apple.Initialize(10, 10);
 }
 
-Game::~Game()
-{
-}
-
 bool Game::Enter(int& width, int& height, std::string& title)
 {
 	width = this->width;	//1250
@@ -23,20 +19,12 @@ bool Game::Enter(int& width, int& height, std::string& title)
 
 void Game::Update(double dt)
 {
-	// dt means delta time.
-	// timer += dt; <- check Game.h
-	// if (timer > updateInterval)
-	//{
-	// update snake movement
-	// timer = 0.0f; or timer -= updateInterval;
-	//}
-
 	playerOne.Update(dt);
 
 	// Player colliding on theirself.
 	for (int i = 0; i < playerOne.player_score; i++)
 	{
-		if (playerOne.trans.GetPosition() == playerOne.parts[i].trans.GetPosition())
+		if (playerOne.trans.position == playerOne.parts[i].trans.position)
 		{
 			playerOne.ResetPlayer();
 		}
@@ -55,7 +43,7 @@ void Game::Update(double dt)
 	}
 
 	// Player collide on apple.
-	if (playerOne.trans.GetPosition() == apple.trans.GetPosition())
+	if (playerOne.trans.position == apple.trans.position)
 	{
 		playerOne.player_score++;
 		apple.trans.SetPosition((rand() % 125) * 10.0f, (rand() % 70) * 10.0f);
