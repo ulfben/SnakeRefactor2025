@@ -1,35 +1,20 @@
 ﻿#include "SDLSystem.hpp"
+#include "Window.hpp"
 #include "Game.h"
 #include "Transform.h"
 #undef main
 
 int main(){
 	SDLSystem sdlSystem(SDL_INIT_EVERYTHING);
-
-
-	SDL_Window* window = SDL_CreateWindow("Base", 0, 0, 0, 0, SDL_WindowFlags::SDL_WINDOW_RESIZABLE);
-	if(window == nullptr){
-		const char* error = SDL_GetError();
-		return 0;
-	}
-	SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RendererFlags::SDL_RENDERER_ACCELERATED);
+	Window w("Refactored Snake", 1280, 720);	
+	SDL_Renderer* renderer = SDL_CreateRenderer(w.get(), -1, SDL_RendererFlags::SDL_RENDERER_ACCELERATED);
 	if(renderer == nullptr){
 		const char* error = SDL_GetError();
 		return 0;
-	}
+	}	
+	Game game = Game(500, 500);		
 	bool running = true;
-
-	Game game = Game();
-
-	int width = 500;
-	int height = 500;
-	std::string title = "test test";
-	game.Enter(width, height, title);
-	SDL_SetWindowSize(window, width, height);
-	SDL_SetWindowTitle(window, title.c_str());
-	SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-
-	float dt = 1.0f / 60.0f;
+	constexpr float dt = 1.0f / 60.0f;
 	while(running){
 		SDL_Event e;
 		while(SDL_PollEvent(&e)){
@@ -50,7 +35,6 @@ int main(){
 	}
 
 	SDL_DestroyRenderer(renderer);
-	SDL_DestroyWindow(window);
 
 	return 0;
 }

@@ -2,19 +2,11 @@
 #include "SDL.h"
 #include "Game.h"
 
-Game::Game() : width(1250), height(700)
+Game::Game(int w, int h) : width(w), height(h)
 {
 	//Player test, moving two players to collide with each other.
 	playerOne.Initialize();
 	apple.Initialize(10, 10);
-}
-
-bool Game::Enter(int& width, int& height, std::string& title)
-{
-	width = this->width;	//1250
-	height = this->height;	// 700
-	title = "Snake";
-	return true;
 }
 
 void Game::Update(double dt)

@@ -13,8 +13,7 @@ public:
 	int width;
 	int height;
 
-	Game();	
-	bool Enter(int& width, int& height, std::string& title);
+	Game(int width, int height);		
 	void Update(double dt);
 	void Render(SDL_Renderer* renderer);
 	void OnKeyDown(SDL_Keycode key);	

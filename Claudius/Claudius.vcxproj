@@ -163,6 +163,7 @@
     <ClInclude Include="Rectangle.h" />
     <ClInclude Include="SDLSystem.hpp" />
     <ClInclude Include="Transform.h" />
+    <ClInclude Include="Window.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
