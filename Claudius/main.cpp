@@ -38,7 +38,7 @@ bool ResourceManager::LoadImageFromFile(Image& image, const std::string &filePat
 		it++;
 		index++;
 	}
-	SDL_Surface* surface = SDL_LoadBMP(filePath.c_str());
+	SDL_Surface* surface = SDL_LoadBMP(filePath.c_str()); //TODO: resource leak! 
 	if (surface != nullptr)
 	{
 		SDL_Texture* texture = SDL_CreateTextureFromSurface(impl.renderer, surface);
@@ -87,6 +87,7 @@ void RenderManager::Clear()
 	spriteEntries.clear();
 	rectEntries.clear();
 }
+
 
 KeyCode TranslateKeyCode(SDL_Keycode code)
 {
@@ -217,6 +218,6 @@ int main()
 
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(window);
-
+	SDL_Quit();
 	return 0;
 }
