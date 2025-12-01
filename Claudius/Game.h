@@ -9,7 +9,7 @@
 #include "Player.h"
 
 static constexpr int SCREEN_WIDTH = 1280;
-static constexpr int SCREEN_HEIGHT = 1280;
+static constexpr int SCREEN_HEIGHT = 720;
 
 class Game
 {
@@ -25,10 +25,19 @@ class Game
 		while(SDL_PollEvent(&e)){
 			switch(e.type){
 			case SDL_QUIT: running = false; break;
-			case SDL_KEYDOWN: player.OnKeyDown(e.key.keysym.sym); break;
+			case SDL_KEYDOWN: onKeyDown(e.key.keysym.sym); break;
 			}
 		}
 	}
+
+	void onKeyDown(SDL_Keycode key) noexcept{
+		if(key == SDLK_ESCAPE || key == SDLK_q){
+			running = false;
+			return;
+		}
+		player.OnKeyDown(key);
+	}
+
 	void update(double dt){
 		player.Update(dt);
 		
@@ -48,11 +57,11 @@ class Game
 
 		if(player.trans.position == apple.trans.position){
 			player.player_score++;
-			apple.trans.SetPosition((rand() % 125) * 10.0f, (rand() % 70) * 10.0f);
+			apple.trans.SetPosition((rand() % 125) * 10, (rand() % 70) * 10);
 		}
 	}
 
-	void render(const Renderer& renderer) const noexcept{
+	void render() const noexcept{
 		SDL_SetRenderDrawColor(renderer.get(), 0, 0, 0, 0);
 		SDL_RenderClear(renderer.get());
 		player.Render(renderer.get());
@@ -71,7 +80,7 @@ public:
 		while(running){
 			read_inputs();
 			update(dt);
-			render(renderer);
+			render();
 			SDL_Delay(1000 / 20); //<- "Framerate".
 		}
 	}	

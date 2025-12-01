@@ -8,7 +8,7 @@ struct Apple{
 
 	Apple();
 	void Render(SDL_Renderer* renderer) const noexcept;
-	void Initialize(unsigned int width, unsigned int height);
+	void Initialize(int width, int height);
 
 	Rectangle rect;
 	Color color;
