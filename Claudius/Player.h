@@ -1,5 +1,4 @@
 #pragma once
-#include "Color.h"
 #include "Constants.hpp"
 #include "Rectangle.h"
 #include "SDL.h"
@@ -8,8 +7,7 @@
 struct Player
 {
 	struct PlayerPart{
-		Transform trans;
-		Color color;
+		Transform trans;		
 		Rectangle rect;
 	};
 
@@ -17,8 +15,7 @@ struct Player
 	static constexpr int player_size = 50;
 	PlayerPart parts[player_size];
 	
-	Transform trans;
-	Color color;
+	Transform trans;	
 	Rectangle rect;
 	int size = 10;
 	static constexpr float movement_speed = 10.0f;
@@ -36,29 +33,25 @@ struct Player
 
 	int player_score = 0;
 
-	Player() noexcept {
-		color.SetColor(0, 255, 0, 0);
+	Player() noexcept {		
 		rect = {0, 0, size, size};
 		trans.SetPosition(starting_x, starting_y);
 		player_score = 0;
 
-		for(int i = 0; i < player_size; i++){
-			parts[i].color.SetColor(255, 0, 0, 0);
+		for(int i = 0; i < player_size; i++){			
 			parts[i].rect = {0, 0, size, size};
 			parts[i].trans.SetPosition(trans.GetX(), trans.GetY());
 		}
 	}
 
 	void render(SDL_Renderer* renderer) const{
-		SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+		SDL_SetRenderDrawColor(renderer, SNAKE_COLOR.r, SNAKE_COLOR.g, SNAKE_COLOR.b, SNAKE_COLOR.a);
 		auto r = SDL_Rect{static_cast<int>(trans.position.x),
 					   static_cast<int>(trans.position.y),
 					   rect.w,
 					   rect.h};
 		SDL_RenderFillRect(renderer, &r);
-		for(int i = 0; i < player_score; i++){
-			auto& pcolor = parts[i].color;
-			SDL_SetRenderDrawColor(renderer, pcolor.r, pcolor.g, pcolor.b, pcolor.a);
+		for(int i = 0; i < player_score; i++){		
 			r.x = parts[i].trans.position.x;
 			r.y = parts[i].trans.position.y;
 			SDL_RenderFillRect(renderer, &r);
