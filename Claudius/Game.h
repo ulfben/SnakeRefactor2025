@@ -35,24 +35,24 @@ class Game
 			running = false;
 			return;
 		}
-		player.OnKeyDown(key);
+		player.onKeyDown(key);
 	}
 
 	void update(double dt){
-		player.Update(dt);
+		player.update(dt);
 		
 		for(int i = 0; i < player.player_score; i++){
 			if(player.trans.position == player.parts[i].trans.position){
-				player.ResetPlayer();
+				player.reset();
 			}
 		}
 		
 		if(player.trans.GetX() > SCREEN_WIDTH || player.trans.GetX() < 0){
-			player.ResetPlayer();
+			player.reset();
 		}
 		
 		if(player.trans.GetY() > SCREEN_HEIGHT || player.trans.GetY() < 0){
-			player.ResetPlayer();
+			player.reset();
 		}
 
 		if(player.trans.position == apple.position){
@@ -64,7 +64,7 @@ class Game
 	void render() const noexcept{
 		SDL_SetRenderDrawColor(renderer.get(), 0, 0, 0, 0);
 		SDL_RenderClear(renderer.get());
-		player.Render(renderer.get());
+		player.render(renderer.get());
 		apple.render(renderer.get());
 		SDL_RenderPresent(renderer.get());
 	}

@@ -20,11 +20,11 @@ struct Player
 	Transform trans;
 	Color color;
 	Rectangle rect;
-	void OnKeyDown(SDL_Keycode key);
+	void onKeyDown(SDL_Keycode key);
 	void Initialize();
-	void Render(SDL_Renderer* render) const;
-	void Update(double dt);
-	void ResetPlayer();
+	void render(SDL_Renderer* render) const;
+	void update(double dt);
+	void reset();
 
 	int size = 10;
 	static constexpr float movement_speed = 10.0f;

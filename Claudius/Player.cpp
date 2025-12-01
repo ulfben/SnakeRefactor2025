@@ -15,7 +15,7 @@ void Player::Initialize(){
 	}
 }
 
-void Player::Render(SDL_Renderer* renderer) const {
+void Player::render(SDL_Renderer* renderer) const {
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 	auto r = SDL_Rect{static_cast<int>(trans.position.x),
 				   static_cast<int>(trans.position.y),
@@ -31,7 +31,7 @@ void Player::Render(SDL_Renderer* renderer) const {
 	}
 }
 
-void Player::Update(double dt){
+void Player::update(double dt){
 	x_array_difference[0] = trans.GetX() - parts[0].trans.GetX();
 	y_array_difference[0] = trans.GetY() - parts[0].trans.GetY();
 
@@ -71,7 +71,7 @@ void Player::Update(double dt){
 	}
 }
 
-void Player::OnKeyDown(SDL_Keycode key){
+void Player::onKeyDown(SDL_Keycode key){
 	if(key == SDLK_LEFT){
 		moving_left = true;
 		moving_right = false;
@@ -95,7 +95,7 @@ void Player::OnKeyDown(SDL_Keycode key){
 	}
 }
 
-void Player::ResetPlayer(){
+void Player::reset(){
 	player_score = 0;
 	moving_right = false;
 	moving_left = false;
