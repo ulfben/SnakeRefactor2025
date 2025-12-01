@@ -17,7 +17,7 @@ class Game
 	Window w{"Refactored Snake", SCREEN_WIDTH, SCREEN_HEIGHT};
 	Renderer renderer{w};
 	Player player;
-	Apple apple;	
+	Apple apple{100,500};
 	bool running = false;
 
 	void read_inputs() noexcept{
@@ -55,9 +55,9 @@ class Game
 			player.ResetPlayer();
 		}
 
-		if(player.trans.position == apple.trans.position){
+		if(player.trans.position == apple.position){
 			player.player_score++;
-			apple.trans.SetPosition((rand() % 125) * 10, (rand() % 70) * 10);
+			apple = Apple{(rand() % 125) * 10, (rand() % 70) * 10};
 		}
 	}
 
@@ -65,13 +65,12 @@ class Game
 		SDL_SetRenderDrawColor(renderer.get(), 0, 0, 0, 0);
 		SDL_RenderClear(renderer.get());
 		player.Render(renderer.get());
-		apple.Render(renderer.get());
+		apple.render(renderer.get());
 		SDL_RenderPresent(renderer.get());
 	}
 public:
 	Game(){	
-		player.Initialize();
-		apple.Initialize(10, 10);
+		player.Initialize();		
 	}	
 
 	void run(){
