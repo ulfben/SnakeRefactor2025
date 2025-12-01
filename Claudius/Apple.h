@@ -1,14 +1,15 @@
 #pragma once
-#include "SDL.h"
-#include "Vector2.hpp"
 #include "Constants.hpp"
+#include "Vector2.hpp"
+#include <cstdlib>
+#include <SDL_rect.h>
+#include <SDL_render.h>
 
-struct Apple{	
+//TODO: use a C++ prng for random number generation, and seed it...
+struct Apple final{
 	Vector2 position;	
-	
 	Apple() noexcept : position{(rand() % COLUMNS) * TILE_SIZE, (rand() % ROWS) * TILE_SIZE}
-	{	
-	}	
+	{}	
 
 	void render(SDL_Renderer* renderer) const noexcept{
 		SDL_SetRenderDrawColor(renderer, APPLE_COLOR.r, APPLE_COLOR.g, APPLE_COLOR.b, APPLE_COLOR.a);		

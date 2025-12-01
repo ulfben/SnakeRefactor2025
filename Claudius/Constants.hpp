@@ -1,5 +1,6 @@
 #pragma once
-#include "SDL.h"
+#include <SDL_config.h>
+#include <SDL_pixels.h>
 
 static constexpr auto TICK_RATE = 15; // ticks per second
 static constexpr auto FRAME_DELAY = 1000 / TICK_RATE;

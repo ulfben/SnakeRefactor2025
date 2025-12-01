@@ -1,8 +1,10 @@
 #pragma once
 #include "SDL.h"
+#include <SDL_error.h>
+#include <SDL_stdinc.h>
 #include <stdexcept>
 
-struct SDLSystem{
+struct SDLSystem final{
 	SDLSystem(Uint32 flags = SDL_INIT_EVERYTHING){
 		auto result = SDL_Init(flags);
 		if(result != 0){			

@@ -2,7 +2,9 @@
 #include "SDL.h"
 #include <stdexcept>
 
-struct Window{
+class Window final{
+	SDL_Window* window = nullptr;
+public:
 	Window(std::string_view title, unsigned width, unsigned height, Uint32 flags = 0){
 		window = SDL_CreateWindow(title.data(), 
 			SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
@@ -20,7 +22,5 @@ struct Window{
 	Window(const Window&) = delete;
 	Window(Window&&) = delete;
 	Window& operator=(const Window&) = delete;
-	Window& operator=(Window&&) = delete;
-private:
-	SDL_Window* window = nullptr;
+	Window& operator=(Window&&) = delete;	
 };

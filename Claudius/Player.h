@@ -13,7 +13,7 @@ constexpr Vector2 UP = {0, -SPEED};
 constexpr Vector2 DOWN = {0, SPEED};
 constexpr Vector2 STILL = {0, 0};
 
-struct Player{
+class Player final{
 	std::vector<Vector2> parts = {1, {500, 500}};
 	Vector2 heading = STILL;
 
