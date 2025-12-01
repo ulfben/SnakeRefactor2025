@@ -1,151 +1,78 @@
 #pragma once
 #include "Constants.hpp"
-#include "Rectangle.h"
-#include "SDL.h"
-#include "Transform.h"
-#include <cmath>
-struct Player
-{
-	struct PlayerPart{
-		Transform trans;		
-		Rectangle rect;
-	};
+#include "Renderer.hpp"
+#include "Vector2.hpp"
+#include <algorithm>
+#include <SDL_keycode.h>
+#include <SDL_rect.h>
+#include <SDL_render.h>
+#include <vector>
+constexpr Vector2 LEFT = {-SPEED, 0};
+constexpr Vector2 RIGHT = {SPEED, 0};
+constexpr Vector2 UP = {0, -SPEED};
+constexpr Vector2 DOWN = {0, SPEED};
+constexpr Vector2 STILL = {0, 0};
 
-	//Static == belongs to the class, not the object of the class.
-	static constexpr int player_size = 50;
-	PlayerPart parts[player_size];
-	
-	Transform trans;	
-	Rectangle rect;
-	int size = 10;
-	static constexpr float movement_speed = 10.0f;
-	static constexpr float starting_x = 300.0f;
-	static constexpr float starting_y = 300.0f;
+struct Player{
+	std::vector<Vector2> parts = {1, {500, 500}};
+	Vector2 heading = STILL;
 
-	bool moving_right = false;
-	bool moving_left = false;
-	bool moving_up = false;
-	bool moving_down = false;
-	bool new_snake = false;
+	Vector2& head() noexcept{ return *parts.begin(); }
+	const Vector2& head() const noexcept{ return *parts.begin(); }
+	Vector2 position() const noexcept{ return parts.front(); }
+	bool hasTail() const noexcept{ return parts.size() > 1; }
 
-	float x_array_difference[player_size] = {};
-	float y_array_difference[player_size] = {};
-
-	int player_score = 0;
-
-	Player() noexcept {		
-		rect = {0, 0, size, size};
-		trans.SetPosition(starting_x, starting_y);
-		player_score = 0;
-
-		for(int i = 0; i < player_size; i++){			
-			parts[i].rect = {0, 0, size, size};
-			parts[i].trans.SetPosition(trans.GetX(), trans.GetY());
+public:
+	void onKeyDown(SDL_Keycode key) noexcept{
+		if(key == SDLK_LEFT && heading != RIGHT){
+			heading = LEFT;
+		} else if(key == SDLK_RIGHT && heading != LEFT){
+			heading = RIGHT;
+		} else if(key == SDLK_UP && heading != DOWN){
+			heading = UP;
+		} else if(key == SDLK_DOWN && heading != UP){
+			heading = DOWN;
 		}
 	}
 
-	void render(SDL_Renderer* renderer) const{
-		SDL_SetRenderDrawColor(renderer, SNAKE_COLOR.r, SNAKE_COLOR.g, SNAKE_COLOR.b, SNAKE_COLOR.a);
-		auto r = SDL_Rect{static_cast<int>(trans.position.x),
-					   static_cast<int>(trans.position.y),
-					   rect.w,
-					   rect.h};
-		SDL_RenderFillRect(renderer, &r);
-		for(int i = 0; i < player_score; i++){		
-			r.x = parts[i].trans.position.x;
-			r.y = parts[i].trans.position.y;
-			SDL_RenderFillRect(renderer, &r);
+	void update() noexcept{
+		std::shift_right(parts.begin(), parts.end(), 1);
+		head() += heading;
+	}
+
+	void render(const Renderer& renderer) const noexcept{
+		SDL_SetRenderDrawColor(renderer.get(), SNAKE_COLOR.r, SNAKE_COLOR.g, SNAKE_COLOR.b, SNAKE_COLOR.a);
+		auto r = SDL_Rect{head().x, head().y, TILE_SIZE, TILE_SIZE};
+		SDL_RenderFillRect(renderer.get(), &r);
+		for(const auto& part : parts){
+			r.x = part.x;
+			r.y = part.y;
+			SDL_RenderFillRect(renderer.get(), &r);
 		}
 	}
 
-	void update(double dt){
-		x_array_difference[0] = trans.GetX() - parts[0].trans.GetX();
-		y_array_difference[0] = trans.GetY() - parts[0].trans.GetY();
-
-		for(int i = 1; i < (player_size - 1); i++){
-			x_array_difference[i] = parts[i].trans.GetX() - parts[i + 1].trans.GetX();
-			y_array_difference[i] = parts[i].trans.GetY() - parts[i + 1].trans.GetY();
-		}
-
-		if(moving_left == true){
-			trans.ChangePosition(-movement_speed, 0);
-			parts[0].trans.ChangePosition(x_array_difference[0], y_array_difference[0]);
-
-			for(int i = 1; i < player_size; i++){
-				parts[i].trans.ChangePosition(x_array_difference[i - 1], y_array_difference[i - 1]);
-			}
-		} else if(moving_right == true){
-			trans.ChangePosition(movement_speed, 0);
-			parts[0].trans.ChangePosition(x_array_difference[0], y_array_difference[0]);
-
-			for(int i = 1; i < player_size; i++){
-				parts[i].trans.ChangePosition(x_array_difference[i - 1], y_array_difference[i - 1]);
-			}
-		} else if(moving_up == true){
-			trans.ChangePosition(0, -movement_speed);
-			parts[0].trans.ChangePosition(x_array_difference[0], y_array_difference[0]);
-
-			for(int i = 1; i < player_size; i++){
-				parts[i].trans.ChangePosition(x_array_difference[i - 1], y_array_difference[i - 1]);
-			}
-		} else if(moving_down == true){
-			trans.ChangePosition(0, movement_speed);
-			parts[0].trans.ChangePosition(x_array_difference[0], y_array_difference[0]);
-
-			for(int i = 1; i < player_size; i++){
-				parts[i].trans.ChangePosition(x_array_difference[i - 1], y_array_difference[i - 1]);
-			}
-		}
-
-		//collision and bounds-checking
-		for(int i = 0; i < player_score; i++){
-			if(trans.position == parts[i].trans.position){
-				reset();
-			}
-		}
-
-		if(trans.GetX() > SCREEN_WIDTH || trans.GetX() < 0){
-			reset();
-		}
-
-		if(trans.GetY() > SCREEN_HEIGHT || trans.GetY() < 0){
-			reset();
+	void grow() noexcept{
+		try{
+			parts.emplace_back(position());
+		} catch(...){
+		  /*swallowing exception. The game can keep running, the snake won't grow.*/
 		}
 	}
 
-	void onKeyDown(SDL_Keycode key){
-		if(key == SDLK_LEFT){
-			moving_left = true;
-			moving_right = false;
-			moving_up = false;
-			moving_down = false;
-		} else if(key == SDLK_RIGHT){
-			moving_left = false;
-			moving_right = true;
-			moving_up = false;
-			moving_down = false;
-		} else if(key == SDLK_UP){
-			moving_left = false;
-			moving_right = false;
-			moving_up = true;
-			moving_down = false;
-		} else if(key == SDLK_DOWN){
-			moving_left = false;
-			moving_right = false;
-			moving_up = false;
-			moving_down = true;
-		}
+	bool isCollidingWith(Vector2 pos) const noexcept{
+		return std::ranges::any_of(parts,
+			[pos](const auto& piece) constexpr{ return piece == pos; });
 	}
 
-	void reset(){
-		player_score = 0;
-		moving_right = false;
-		moving_left = false;
-		moving_up = false;
-		moving_down = false;
-
-		trans.SetPosition(starting_x, starting_y);
+	bool isSelfColliding() const noexcept{
+		return hasTail() && std::any_of(parts.begin() + 1, parts.end(),
+			[pos = head()](const auto& piece) constexpr{ return piece == pos; });
 	}
 
-	
+	bool isInside(SDL_Rect bounds) const noexcept{
+		bounds.x -= 1;
+		bounds.y -= 1;
+		return head().x > bounds.x && head().x < bounds.w &&
+			head().y > bounds.y && head().y < bounds.h;
+	}
 };

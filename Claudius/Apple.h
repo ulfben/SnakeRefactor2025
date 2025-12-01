@@ -6,8 +6,9 @@
 struct Apple{	
 	Vector2 position;	
 	
-	Apple(int x, int y) noexcept : position{x, y}
-	{}	
+	Apple() noexcept : position{(rand() % COLUMNS) * TILE_SIZE, (rand() % ROWS) * TILE_SIZE}
+	{	
+	}	
 
 	void render(SDL_Renderer* renderer) const noexcept{
 		SDL_SetRenderDrawColor(renderer, APPLE_COLOR.r, APPLE_COLOR.g, APPLE_COLOR.b, APPLE_COLOR.a);		

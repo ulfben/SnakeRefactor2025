@@ -155,10 +155,8 @@
     <ClInclude Include="Constants.hpp" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="Game.h" />
-    <ClInclude Include="Rectangle.h" />
     <ClInclude Include="Renderer.hpp" />
     <ClInclude Include="SDLSystem.hpp" />
-    <ClInclude Include="Transform.h" />
     <ClInclude Include="Vector2.hpp" />
     <ClInclude Include="Window.hpp" />
   </ItemGroup>

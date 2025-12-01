@@ -16,7 +16,7 @@ class Game
 	Window w{"Refactored Snake", SCREEN_WIDTH, SCREEN_HEIGHT};
 	Renderer renderer{w};
 	Player player;
-	Apple apple{100,500};
+	Apple apple;
 	bool running = false;
 
 	void read_inputs() noexcept{
@@ -37,34 +37,34 @@ class Game
 		player.onKeyDown(key);
 	}
 
-	void update(double dt){
-		player.update(dt);
-		
-		
-
-		if(player.trans.position == apple.position){
-			player.player_score++;
-			apple = Apple{(rand() % 125) * 10, (rand() % 70) * 10};
+	void update(){
+		player.update();		
+		if(player.isSelfColliding() ||
+			!player.isInside({0, 0, SCREEN_WIDTH, SCREEN_HEIGHT})){
+			player = {};
 		}
+		if(player.isCollidingWith(apple.position)){
+			apple = {};
+			player.grow();
+		}		
 	}
 
 	void render() const noexcept{
 		SDL_SetRenderDrawColor(renderer.get(), 0, 0, 0, 0);
 		SDL_RenderClear(renderer.get());
-		player.render(renderer.get());
+		player.render(renderer);
 		apple.render(renderer.get());
 		SDL_RenderPresent(renderer.get());
 	}
 public:	
 
 	void run(){
-		running = true;
-		constexpr float dt = 1.0f / 60.0f;
+		running = true;		
 		while(running){
 			read_inputs();
-			update(dt);
+			update();
 			render();
-			SDL_Delay(1000 / 20); //<- "Framerate".
+			SDL_Delay(FRAME_DELAY);
 		}
 	}	
 };
