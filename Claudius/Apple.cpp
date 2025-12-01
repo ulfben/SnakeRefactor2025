@@ -19,7 +19,7 @@ void Apple::Initialize(unsigned int width, unsigned int height)
 	//direction = { -0.05f, 0.05f };
 }
 
-void Apple::Render(SDL_Renderer* renderer){
+void Apple::Render(SDL_Renderer* renderer) const noexcept{
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 	SDL_Rect r = {static_cast<int>(trans.position.x),
 				   static_cast<int>(trans.position.y),

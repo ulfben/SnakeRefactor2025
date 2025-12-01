@@ -15,7 +15,7 @@ void Player::Initialize(){
 	}
 }
 
-void Player::Render(SDL_Renderer* renderer){
+void Player::Render(SDL_Renderer* renderer) const {
 	SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 	auto r = SDL_Rect{static_cast<int>(trans.position.x),
 				   static_cast<int>(trans.position.y),

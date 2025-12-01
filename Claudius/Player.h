@@ -22,7 +22,7 @@ struct Player
 	Rectangle rect;
 	void OnKeyDown(SDL_Keycode key);
 	void Initialize();
-	void Render(SDL_Renderer* render);
+	void Render(SDL_Renderer* render) const;
 	void Update(double dt);
 	void ResetPlayer();
 
