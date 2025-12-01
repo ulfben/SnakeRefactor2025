@@ -1,12 +1,5 @@
 #pragma once
-
-struct Vector2 final {
-	int x = 0; 
-	int y = 0;
-};
-constexpr inline bool operator==(const Vector2& lhs, const Vector2& rhs) noexcept {
-	return (lhs.x == rhs.x && lhs.y == rhs.y);
-}
+#include "Vector2.hpp"
 
 struct Transform final{
 	Vector2 position;
@@ -21,11 +14,11 @@ struct Transform final{
 		position.y += y;
 	}
 
-	int GetX(){
+	int GetX() const{
 		return position.x;
 	}
 
-	int GetY(){
+	int GetY() const{
 		return position.y;
 	}	
 };

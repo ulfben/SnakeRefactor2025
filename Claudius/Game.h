@@ -8,8 +8,7 @@
 #include "Apple.h"
 #include "Player.h"
 
-static constexpr int SCREEN_WIDTH = 1280;
-static constexpr int SCREEN_HEIGHT = 720;
+
 
 class Game
 {
@@ -41,19 +40,7 @@ class Game
 	void update(double dt){
 		player.update(dt);
 		
-		for(int i = 0; i < player.player_score; i++){
-			if(player.trans.position == player.parts[i].trans.position){
-				player.reset();
-			}
-		}
 		
-		if(player.trans.GetX() > SCREEN_WIDTH || player.trans.GetX() < 0){
-			player.reset();
-		}
-		
-		if(player.trans.GetY() > SCREEN_HEIGHT || player.trans.GetY() < 0){
-			player.reset();
-		}
 
 		if(player.trans.position == apple.position){
 			player.player_score++;
@@ -68,10 +55,7 @@ class Game
 		apple.render(renderer.get());
 		SDL_RenderPresent(renderer.get());
 	}
-public:
-	Game(){	
-		player.Initialize();		
-	}	
+public:	
 
 	void run(){
 		running = true;

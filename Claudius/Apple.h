@@ -1,12 +1,8 @@
 #pragma once
 #include "SDL.h"
-#include "Rectangle.h"
-#include "Color.h"
-#include "Transform.h"
+#include "Vector2.hpp"
+#include "Constants.hpp"
 
-static constexpr unsigned ALPHA_OPAQUE = 255;
-static constexpr int TILE_SIZE = 10;
-static constexpr SDL_Color APPLE_COLOR = {255, 0, 0, ALPHA_OPAQUE};
 struct Apple{	
 	Vector2 position;	
 	
