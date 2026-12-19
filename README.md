@@ -162,3 +162,9 @@ If you encounter C++ madness:
 * Ask an AI after a 5% sanity drop.
 * Ask Ulf or someone in the room after 20%
 * Roll back and switch tasks if no help is available immediately.
+
+## Credits
+
+* **Snake game:** written by a former student during their first year. Used with permission. Thanks for helping out!
+* **Claudius:** the in-house engine the game runs on.
+* **Workshop brief:** Ulf Benjaminsson.
