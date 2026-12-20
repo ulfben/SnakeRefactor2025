@@ -1,170 +1,135 @@
-# Refactoring Workshop: Snake Clone (Claudius Engine, SDL)
+# Snake Refactoring Workshop
 
-**Project:** A first year student's clone of Snake, running on the in-house Claudius engine (SDL-based)
+*A two-session workshop in [Modern C++ Best Practices](https://www.uu.se/en/study/course?query=5SD818) at Uppsala University, Campus Gotland.*
 
-**Goal:** Improve the code quality **without changing behaviour**.
+The starting point is a first-year student's Snake game, running on an old in-house Claudius engine using SDL2. This workshop uses real legacy code to practise code review, resource ownership and careful, verifiable refactoring.
 
-## 1. Purpose
+Your task is to take an existing codebase and raise it to modern C++ standards. Look for code smells, poor interfaces, unsafe patterns, and unnecessary complexity. Improve the code step by step while keeping the game working as before. You’ll work with an assigned partner and use Git throughout both sessions.
 
-Your task is to take an existing C++ codebase and raise it to modern standards. This means improving clarity, correctness, structure, and safety while keeping the game working exactly as before.
+## Session 1 — Code review and resource ownership
 
-You will:
+### Set up and play the original
 
-* Analyse the code through the lens of Modern C++ and clean code practices.
-* Identify code smells, poor APIs, unsafe patterns, unnecessary complexity, and outdated idioms.
-* Refactor step by step, improving structure and expressiveness.
-* Back up your decisions with authoritative sources (Core Guidelines, Stroustrup, cppreference, course literature, conference talks, etc).
+Fork this repository and clone your fork, or download the source ZIP from the **Code** menu and extract it. Open `Claudius.slnx` in Visual Studio 2026 with **Desktop development with C++** installed. Select **Debug | x64** and press **F5**. Ask for help early if the build or launch fails.
 
-Relevant concepts include interface design, RAII, Rule of Zero/Six, the Law of Demeter, range-for, algorithms, const correctness, noexcept, and more.
+The project uses the Visual Studio 2026 v145 toolset and the **Latest** C++ language mode. It copies the bundled SDL2 runtime next to the executable in Build/x64/Debug. Use the arrow keys to steer and close the game with the window’s close button.
 
-You will work **in pairs**, using **git** throughout the day.
+If you downloaded the ZIP, create a local Git repository and commit the starting code as-is. If you cloned the repository, the starting code is already committed. Do *not* enable "treat warnings as errors" yet - it will grind you to a halt at first. Turn it on once most code is your own. Play the game together. Try turning, eating an apple, hitting a wall, and closing the window. Keep those checks for later.
 
-## 2. High-Level Workflow
+### Review the code in pairs for 30 minutes
 
-### Step 0: Setup
+Start at `main()` and follow the program flow. One of you navigates the code while the other asks questions and records findings. Feel free to swap roles occasionally. Keep a shared list of TODOs with a file or function name and a sentence about why the issue matters. Leave the source as-is during this pass.
 
-* Adjust project settings according to course guidelines (C++ version, warnings, etc).
-* Create a local git repo.
-* Commit the starting code as-is.
+Look for unclear resource ownership, two-step initialization, hard-to-use interfaces, types with unnecessary state, long functions, duplicated logic, and features the game may never use. Include at least one finding about resource ownership or lifetime.
 
-Do **not** enable “treat warnings as errors” yet. Turn it on once most of the code is your own.
+### We collect the class findings at the whiteboard for 15 minutes
 
-### Step 1: Read the Code (Don’t Touch It Yet)
+Each pair shares its main findings.
 
-Start at `main()` and follow the program flow.
-Use IDE navigation like Ctrl+click.
+### First refactoring — give the window a RAII owner
 
-Your job: **add TODOs everywhere**.
+Trace the window from creation through its uses to destruction. What happens if window creation succeeds and renderer creation fails?
 
-Mark anything suspicious:
+- **Acquire in the constructor.** The owner takes the window settings and calls `SDL_CreateWindow` itself. If SDL returns null, throw with the message from `SDL_GetError()`. Handle the exception in `main()` so startup can report the error and exit cleanly.
+- **Release in the destructor.** Use `SDL_DestroyWindow` and ensure each acquired window is destroyed exactly once. Keep the renderer failure check. The renderer must still be destroyed before the window on normal exit.
+- **Decide on the special members.** Delete or implement copy construction, copy assignment, move construction, and move assignment according to the ownership you want the type to support.
 
-* code smells
-* suspicious APIs
-* bad type choices
-* unclear ownership
-* duplicated logic
-* inconsistent naming
-* two-step or manual init sequences
-* long or overly complex functions/classes
-* unsafe patterns or error-prone logic
+Agree on the change together and swap roles while making it. Build, play, and close the game again. Both partners should be able to explain their copy and move decisions and what happens on normal exit, on window creation failure, and on renderer creation failure.
 
-Make sure you’ve at least glanced at every file.
+**Make sure you commit the window ownership patch before you make another change!**
 
-### Step 2: Discuss Findings
+[SDL2 window creation](https://wiki.libsdl.org/SDL2/SDL_CreateWindow) · [SDL2 window destruction](https://wiki.libsdl.org/SDL2/SDL_DestroyWindow) · [C++ Core Guidelines R.1](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rr-raii)
 
-We meet briefly and compare notes.
-This aligns your mental model with the group and helps you approach the refactor from multiple angles.
+### If you finish early
 
-### Step 3: Begin Refactoring — Start Small
+Give the **SDL renderer** a RAII owner next. Apply the same constructor, destructor, and copy and move decisions. The renderer uses the window, so check that the window outlives the renderer.
 
-Start with low-risk improvements:
+Then pick a small change from your review. For example, check who submits textures for drawing before deciding what can go from `main()`. Look at whether a named algorithm would express the self-collision check more clearly. Or use **Find All References** to investigate a piece of suspected dead code. Build, play, and commit each change on its own, with a clear commit message and, ideally, a cited source that supports the refactoring decision.
 
-* remove unused code
-* split long functions
-* rename things for clarity
-* simplify trivial control flow
+## Session 2 — Further refactoring
 
-This is not busywork. Touching the code slowly “loads” the architecture into your head and makes the harder problems easier later.
+Pick up where you left off. Finish the window owner if needed, give the renderer an owner, and then use your findings from Session 1 to improve the rest of the codebase. Choose a substantial issue and write down the problem, the change you want to make, and how you’ll check it.
 
-At this point:
-**do not optimise anything.**
-If something is inefficient, mark it with TODO and move on.
+- **Types and interfaces.** Look at what a body segment stores. What varies from one segment to another? What can be shared or worked out when needed? Look for setup steps callers have to remember and types that permit states the game has no use for.
+- **Simplify implementations.** `Player::Update()` uses four direction branches and two arrays to move the snake. How much of that code does the game actually need?
+- **Engine code.** Pick an input, drawing, or startup path and trace it. What does the player actually see or do that depends on it? Decide how much of the path Snake needs.
 
+Keep working through your findings in focused commits. You can delete code or replace a whole implementation if you can express what the game needs more simply.
 
-### Step 4: Move to Deeper Structural Improvements
+## Document and submit your refactorings
 
-Once you’re comfortable, start tackling the bigger issues:
+Keep a shared Google Doc while you work. Export it to PDF and submit **one PDF per pair in Studium by the announced deadline**.
 
-* resource management (RAII)
-* consistent and expressive types
-* clean interface design
-* correct const/noexcept usage
-* replace raw loops with algorithms
-* remove two-step initialization
-* reduce global state
-* clarify ownership and lifetimes
+Include both partners’ names, a clickable link to your **public GitHub repository**, and a brief entry for **each refactoring you completed**. For each entry, explain the problem, describe what you changed, and cite a reference that supports the decision. A specific C++ Core Guideline, a course reading, or the library documentation can support your reasoning.
 
-Continue committing in clean, focused increments. Every commit message should state what it fixes.
+Ideally your Git history already tells the full story. If so, simply paste the commit log into the PDF.
 
-## Learning Outcomes
-
-These are the intended learning outcomes from the course syllabus. Highlighted items are the most relevant for this workshop.
-
-### Knowledge and Comprehension
-
-* **identify and explain idiomatic resource and object lifecycle management in C++**, such as RAII and the Rule of Five
-* discuss the design rationales behind STL containers, iterators, and algorithms
-* discuss principles of Strong Typing and how it improves correctness and expressivity
-* explain advantages and disadvantages of various error handling mechanisms
-
-### Skills and Abilities
-
-* **use stack-based resource management and implement the Rule of Five**
-* use unit testing to ensure functionality and robustness
-* **use functions, named algorithms, custom types, and STL types to increase expressivity and correctness**
-* apply exceptions, assertions, `optional`, and `expected` for error handling
-
-### Evaluation and Analysis
-
-* **evaluate code quality (semantic accuracy, safety, correctness, testability, error handling, performance) with reference to literature, static analysis, documentation, or the Core Guidelines**
-
-
-## Tips to Stay Sane
+## Tips to stay sane
 
 ### 0) A Note on “Bad Code”
 
 When you find questionable code, stay respectful. Code often looks strange or naive because:
 
-* the author prioritzed shipping on time
-* refactors may have been interrupted
-* deadlines may have crushed quality
-* different skill levels, different time constraints
+- the author was focused on shipping on time
+- refactors were half done
+- deadlines crushed quality
+- different skill levels, different time constraints
 
 This code was written, and kindly donated, by an earlier version of one of our own students. It was created during the first year of their studies. For context: the student graduated in 2022, wrote a bachelor thesis on virtual pets, and submitted three games to that year’s Gotland Game Conference, earning two jury spotlight awards. Since then, they have worked at several studios in Europe and China and completed a Master of Science in Game Design & Technology.
 
 It’s easy to form opinions about code, but remember: we all start somewhere. This project is early work from one of our own students, and today is your chance to practice the same growth. Bring the same curiosity, discipline, and teamwork that this student demonstrated, and you’ll get far. In school and in life.
 
----
-
 ### 1) Make commits clean and intentional
 
-Before you start a task, decide what the commit message will be.
-Stick to that one task.
-Add TODOs instead of fixing unrelated issues.
-
----
+Before you start a task, decide what the commit message will be. Stick to that one task. Resist the urge to fix random side issues. Use TODOs instead.
 
 ### 2) Avoid “hamburger refactors”
 
-Don’t cram many unrelated changes into one commit.
-Good: *Make a RAII wrapper for Texture2D*
-Bad: *Rewrite all resource code to RAII*
+Don’t try to fix 19 things in one commit.
 
----
+- “Make a RAII Texture2D wrapper” is a good commit.
+- “Rewrite everything to RAII” is not.
 
 ### 3) The game must run before every commit
 
-Every rollback point must compile and run.
-
----
+Every rollback point must compile and run cleanly.
 
 ### 4) When stuck: stop
 
-If you spend more than ten minutes without being able to compile:
-take a break, roll back to a working state, and try something else.
-
----
+If you're spending more than ten minutes without being able to compile. Take a break. Then roll back to a working state and try something different.
 
 ### 5) Ask for Help Early
 
 If you encounter C++ madness:
 
-* Ask an AI after a 5% sanity drop.
-* Ask Ulf or someone in the room after 20%
-* Roll back and switch tasks if no help is available immediately.
+- Ask ChatGPT after 5% sanity drop.
+- Ask Ulf (or ask in the room) after 20%.
+
+If no one is free, rollback and try a different part of the code until help arrives.
+
+## Learning outcomes and the final assignment
+
+This is the kind of work you’ll do in the final assignment. You’ll read an existing codebase, decide which problems matter, refactor in small steps, check the behaviour, and explain your decisions with references.
+
+In this workshop you practise these course outcomes:
+
+- Explain ownership and object lifetimes, and apply RAII and the Rule of Five.
+- Use standard-library containers, iterators, and named algorithms where they express the job clearly.
+- Use types and interfaces that make intent clear and help prevent mistakes.
+- Choose and explain how to signal and handle failures.
+- Check that your changes preserve behaviour. Use a unit test where you can isolate a rule worth testing.
+- Evaluate code quality and support your judgement with literature, documentation, the Core Guidelines, or static analysis.
+
+[Modern C++ Best Practices course syllabus](https://www.uu.se/en/study/syllabus?query=51136)
+
+## Additional materials
+
+- [Individual catch-up exercise](catch-up.md) for students who miss the first session.
+- The 2025 tag preserves the completed classroom refactoring example from the previous edition for comparison after the workshop.
 
 ## Credits
 
 * **Snake game:** written by a former student during their first year. Used with permission. Thanks for helping out!
 * **Claudius:** the in-house engine the game runs on.
 * **Workshop brief:** Ulf Benjaminsson.
+* **SDL2:** bundled with its [copying notice](External/SDL2/include/SDL_copying.h).

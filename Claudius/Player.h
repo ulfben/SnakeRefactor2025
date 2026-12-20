@@ -1,78 +1,47 @@
-#pragma once
-#include "Constants.hpp"
-#include "Renderer.hpp"
-#include "Vector2.hpp"
-#include <algorithm>
-#include <SDL_keycode.h>
-#include <SDL_rect.h>
-#include <SDL_render.h>
-#include <vector>
-constexpr Vector2 LEFT = {-SPEED, 0};
-constexpr Vector2 RIGHT = {SPEED, 0};
-constexpr Vector2 UP = {0, -SPEED};
-constexpr Vector2 DOWN = {0, SPEED};
-constexpr Vector2 STILL = {0, 0};
+#pragma once		// #pragma once == Compile this file once.
 
-class Player final{
-	std::vector<Vector2> parts = {1, {500, 500}};
-	Vector2 heading = STILL;
+#include "Transform.h"
+#include "Color.h"
+#include "Rectangle.h"
+#include "KeyCode.h"
 
-	Vector2& head() noexcept{ return *parts.begin(); }
-	const Vector2& head() const noexcept{ return *parts.begin(); }
-	Vector2 position() const noexcept{ return parts.front(); }
-	bool hasTail() const noexcept{ return parts.size() > 1; }
+struct RenderManager;
 
-public:
-	void onKeyDown(SDL_Keycode key) noexcept{
-		if(key == SDLK_LEFT && heading != RIGHT){
-			heading = LEFT;
-		} else if(key == SDLK_RIGHT && heading != LEFT){
-			heading = RIGHT;
-		} else if(key == SDLK_UP && heading != DOWN){
-			heading = UP;
-		} else if(key == SDLK_DOWN && heading != UP){
-			heading = DOWN;
-		}
-	}
+struct Player
+{
+	struct PlayerPart
+	{
+		Transform trans;
+		Color color;
+		Rectangle rect;
+	};
 
-	void update() noexcept{
-		std::shift_right(parts.begin(), parts.end(), 1);
-		head() += heading;
-	}
+	//Static == belongs to the class, not the object of the class.
+	static const int player_size = 50;
+	PlayerPart parts[player_size];
+	
+	Transform trans;
+	Color color;
+	Rectangle rect;
+	void OnKeyDown(KeyCode key);
+	void Initialize();
+	void Render(RenderManager& renderManager);				// A reference or pointer doesn't need to be #include, just a forward declare.
+	void Update(double dt);
+	void ResetPlayer();
 
-	void render(const Renderer& renderer) const noexcept{
-		SDL_SetRenderDrawColor(renderer.get(), SNAKE_COLOR.r, SNAKE_COLOR.g, SNAKE_COLOR.b, SNAKE_COLOR.a);
-		auto r = SDL_Rect{head().x, head().y, TILE_SIZE, TILE_SIZE};
-		SDL_RenderFillRect(renderer.get(), &r);
-		for(const auto& part : parts){
-			r.x = part.x;
-			r.y = part.y;
-			SDL_RenderFillRect(renderer.get(), &r);
-		}
-	}
+	int size = 10;
+	const float movement_speed = 10.0f;
+	const float starting_x = 300.0f;
+	const float starting_y = 300.0f;
 
-	void grow() noexcept{
-		try{
-			parts.emplace_back(position());
-		} catch(...){
-		  /*swallowing exception. The game can keep running, the snake won't grow.*/
-		}
-	}
+	bool moving_right = false;
+	bool moving_left = false;
+	bool moving_up = false;
+	bool moving_down = false;
+	bool new_snake = false;
 
-	bool isCollidingWith(Vector2 pos) const noexcept{
-		return std::ranges::any_of(parts,
-			[pos](const auto& piece) constexpr{ return piece == pos; });
-	}
+	float x_array_difference[player_size] = {};
+	float y_array_difference[player_size] = {};
 
-	bool isSelfColliding() const noexcept{
-		return hasTail() && std::any_of(parts.begin() + 1, parts.end(),
-			[pos = head()](const auto& piece) constexpr{ return piece == pos; });
-	}
-
-	bool isInside(SDL_Rect bounds) const noexcept{
-		bounds.x -= 1;
-		bounds.y -= 1;
-		return head().x > bounds.x && head().x < bounds.w &&
-			head().y > bounds.y && head().y < bounds.h;
-	}
+	int player_score = 0;
 };
