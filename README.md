@@ -122,10 +122,9 @@ In this workshop you practise these course outcomes:
 
 [Modern C++ Best Practices course syllabus](https://www.uu.se/en/study/syllabus?query=51136)
 
-## Additional materials
+## Previous edition
 
-- [Individual catch-up exercise](catch-up.md) for students who miss the first session.
-- The 2025 tag preserves the completed classroom refactoring example from the previous edition for comparison after the workshop.
+The 2025 tag preserves the completed classroom refactoring example from the previous edition for comparison after the workshop.
 
 ## Credits
 
