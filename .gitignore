@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Workshop build output and bundled SDL2 dependencies
+/Build/
+!/External/SDL2/lib/x64/
+!/External/SDL2/lib/x86/

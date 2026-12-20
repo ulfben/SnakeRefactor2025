@@ -61,3 +61,7 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Bundled binary dependencies and game assets
+External/SDL2/lib/** binary
+Assets/*.bmp binary
